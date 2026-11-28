@@ -9,7 +9,7 @@ window.SITE = {
   initials: "MSH",
   title: "Aspiring BIM Professional | Diploma in Civil Engineering",
   headline: "Building Better Ideas Through CAD, BIM & Civil Engineering.",
-  intro: "I focus on CAD drafting, BIM workflows, structural documentation, and architectural modeling. I am continuously developing my technical capabilities through practical work, technical projects, and hands-on learning.",
+  intro: "Architectural and structural drafting, Revit modeling and SketchUp visualization, built through hands-on project work.",
   footerBlurb: "CAD drafting, BIM workflows, structural documentation, and architectural modeling, developed through practical work and hands-on learning.",
   photo: "assets/img/profile.jpg", // add your photo here; placeholder shows if the file is missing
   photoAlt: "Portrait of MD Shahadat Hossain (placeholder until a photo is added)",
@@ -17,11 +17,11 @@ window.SITE = {
   nav: [
     { label: "Home", href: "index.html#home" },
     { label: "Work", href: "portfolio.html" },
-    { label: "About", href: "about.html" },
     { label: "Skills", href: "index.html#skills" },
+    { label: "About", href: "about.html" },
     { label: "Certificates", href: "certificates.html" },
     { label: "Services", href: "services.html", visible: false },  // hidden by default; switch on in Admin > Navigation
-    { label: "Contact", href: "contact.html" }
+    { label: "Contact", href: "index.html#contact" }
   ],
   portfolioHref: "portfolio.html",
   contactHref: "contact.html", // future Contact page route
@@ -48,14 +48,14 @@ window.SITE = {
 
   // status: "current" | "developing"
   skills: [
-    { icon: "ruler", name: "AutoCAD", desc: "Architectural and structural 2D drafting.", cat: "Drafting", status: "current" },
-    { icon: "building", name: "Revit Architecture", desc: "Architectural modeling for building projects.", cat: "BIM", status: "current" },
-    { icon: "cube", name: "SketchUp", desc: "Interior and exterior 3D modeling.", cat: "3D Modeling", status: "current" },
-    { icon: "calc", name: "RCC Estimation & BOQ", desc: "Quantity estimation for reinforced concrete work.", cat: "Estimation", status: "current" },
-    { icon: "frame", name: "ETABS", desc: "Structural modeling and analysis.", cat: "Structural", status: "current" },
-    { icon: "doc", name: "As-Built Documentation", desc: "Practical exposure to as-built and industrial building drawings.", cat: "Documentation", status: "current" },
-    { icon: "steel", name: "Steel Fabrication Drawings", desc: "Learning to prepare fabrication drawings for steel structures.", cat: "Structural", status: "developing" },
-    { icon: "layers", name: "Revit Structure", desc: "Learning structural modeling inside Revit.", cat: "BIM", status: "developing" }
+    { icon: "ruler", name: "AutoCAD", desc: "Architectural and structural 2D drafting.", cat: "Drafting", status: "current" , image: "" },
+    { icon: "building", name: "Revit Architecture", desc: "Architectural modeling for building projects.", cat: "BIM", status: "current" , image: "" },
+    { icon: "cube", name: "SketchUp", desc: "Interior and exterior 3D modeling.", cat: "3D Modeling", status: "current" , image: "" },
+    { icon: "calc", name: "RCC Estimation & BOQ", desc: "Quantity estimation for reinforced concrete work.", cat: "Estimation", status: "current" , image: "" },
+    { icon: "frame", name: "ETABS", desc: "Structural modeling and analysis.", cat: "Structural", status: "current" , image: "" },
+    { icon: "doc", name: "As-Built Documentation", desc: "Practical exposure to as-built and industrial building drawings.", cat: "Documentation", status: "current" , image: "" },
+    { icon: "steel", name: "Steel Fabrication Drawings", desc: "Learning to prepare fabrication drawings for steel structures.", cat: "Structural", status: "developing" , image: "" },
+    { icon: "layers", name: "Revit Structure", desc: "Learning structural modeling inside Revit.", cat: "BIM", status: "developing" , image: "" }
   ],
 
   // Placeholders only: replace title, description, image and link with real project details.

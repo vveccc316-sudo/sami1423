@@ -432,3 +432,27 @@ html.calm .scroll-cue,html.calm .grain{display:none}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
+
+/* ===== home page: availability badge, skill photo slot, contact block ===== */
+.avail{display:inline-flex;align-items:center;gap:.6rem;font:600 .8rem var(--body);letter-spacing:.04em;padding:.42rem .95rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--slate);opacity:0;animation:rise 1.2s var(--ease) 1.1s forwards}
+.avail i{width:8px;height:8px;border-radius:50%;background:#3ddc84;animation:availpulse 2.2s ease-out infinite}
+@keyframes availpulse{0%{box-shadow:0 0 0 0 rgba(61,220,132,.55)}70%,100%{box-shadow:0 0 0 9px rgba(61,220,132,0)}}
+.stage h1{margin-top:1rem}
+.headline.name{max-width:none}
+@media (max-width:860px){.avail{font-size:.7rem;padding:.32rem .8rem}}
+
+.skill{min-height:0}
+.sk-img{position:relative;margin:-1.7rem -1.7rem 1.3rem;aspect-ratio:16/10;overflow:hidden;background:var(--bg2);border-bottom:1px solid var(--line)}
+.sk-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.skill:hover .sk-img img{transform:scale(1.06)}
+.sk-ph{display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--orange) 14%,transparent),transparent 65%),linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px,var(--bg2)}
+.sk-ph .ic{width:44px;height:44px;color:var(--orange)}
+.skill.is-dev .sk-ph .ic{color:var(--blue)}
+.skill .tag{z-index:2;backdrop-filter:blur(8px)}
+
+.hcontact{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(1.2rem,3vw,2.4rem);align-items:start}
+.hcontact .icards{grid-template-columns:1fr 1fr;gap:1rem}
+.hcontact .cform{max-width:none}
+.sec-contact{padding-bottom:clamp(5rem,10vw,9rem)}
+@media (max-width:1100px){.hcontact{grid-template-columns:1fr}}
+@media (max-width:760px){.hcontact .icards{grid-template-columns:1fr}}

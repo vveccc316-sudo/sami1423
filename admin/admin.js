@@ -84,7 +84,7 @@ const TEMPLATES = {
   portfolio: () => ({ id: uid('p'), title: 'New project', category: (SITE.portfolioFilters.find(f => f.key !== 'all') || {}).key || '', thumbnail: '', images: [], description: '', details: '', tools: [], status: 'Placeholder', order: 0, visible: true, completionDate: '', location: '', externalUrl: '', videoUrl: '', files: [], featured: false }),
   portfolioFilters: () => ({ key: '', label: 'New category' }),
   items: () => ({ id: uid('s'), icon: 'ruler', title: 'New service', description: '', tools: [], developingTools: [], status: 'Current', price: '', order: 0, visible: true, image: '', category: '', buttonText: '', buttonHref: '' }),
-  skills: () => ({ icon: 'ruler', name: 'New skill', desc: '', cat: '', status: 'current', level: '', visible: true }),
+  skills: () => ({ icon: 'ruler', name: 'New skill', desc: '', cat: '', status: 'current', level: '', image: '', visible: true }),
   certificates: () => ({ id: uid('c'), title: 'New certificate', category: 'cad', issuer: '', date: '', description: '', image: '', pdf: '', credentialUrl: '', order: 0, visible: true }),
   awards: () => ({ id: uid('a'), title: 'New award', issuer: '', date: '', description: '', order: 0, visible: true }),
   nav: () => ({ label: 'New link', href: '', visible: true }), social: () => ({ label: 'New link', icon: 'link', url: '' }),
@@ -303,11 +303,11 @@ const E = (id, label, keys, hint) => ({ id, label, keys, hint });
 const SECTIONS = [
   { id: 'dashboard', label: 'Dashboard', view: dashboard },
   E('profile', 'Profile Settings', ['name', 'initials', 'title', 'headline', 'intro', 'photo', 'photoAlt', 'profile', 'contact'], 'Your name, title, photo, contact details and extended profile (education and experience also appear on the About page when filled in).'),
-  E('home', 'Home Page', ['hero', 'homeSections', 'highlights', 'projects', 'journey', 'preview', 'homeClosing'], 'Use "Home sections" to switch sections on/off, reorder them and change their headings. Order now: photo, work, skills, qualifications. "Projects" below are the fallback cards: the Home page shows projects marked Featured instead, when any exist.'),
+  E('home', 'Home Page', ['hero', 'homeSections', 'highlights', 'projects', 'journey', 'preview', 'homeClosing'], 'Use "Home sections" to switch sections on/off, reorder them and change their headings. Order now: photo, work, skills, contact. "Projects" below are the fallback cards: the Home page shows projects marked Featured instead, when any exist.'),
   E('about', 'About Page', ['about'], 'Everything on the About page. Add Education, Experience or extra sections below.'),
   E('projects', 'Projects', ['portfolioFilters', 'portfolio'], 'Categories become the filter tabs on the Portfolio page (a tab only appears once a visible project uses it). Tick "Featured" to show a project on the Home page. Drag the :: handle or use Up/Down to reorder.'),
   E('services', 'Services', ['servicesPage', 'services'], 'The Services page, plus the smaller services list shown on the Home page. Leave Price empty to show "Pricing on Request".'),
-  { id: 'skills', label: 'Skills', keys: ['skills'], hint: 'Skill cards on the Home page. Level is optional and shown only if you fill it in. Skill groups on the About page are edited under About Page.' },
+  { id: 'skills', label: 'Skills', keys: ['skills'], hint: 'Skill cards on the Home page. Each card has a photo slot at the top: choose or upload a photo in "Image" (until then the icon shows). Level is optional and shown only if you fill it in. Skill groups on the About page are edited under About Page.' },
   E('certificates', 'Certificates', ['certificatesPage'], 'Press "Upload certificate photos / PDFs" under Certificates and pick as many files as you want: each file becomes a certificate card. Open a card to type its title, issuer and date, or to change its photo/PDF. Every visible certificate shows on the Certificates page (and the first six on the Home page).'),
   E('contactpage', 'Contact Page', ['contactPage'], 'Headings, labels, cards, messages and form options. Card values can use {email}, {whatsappDisplay}, {whatsappDigits}, {linkedin}, {location} from Profile Settings.'),
   { id: 'messages', label: 'Messages', view: messages, badge: true },
@@ -324,7 +324,7 @@ let USER = '', unread = 0;
 const refreshBadge = async () => { try { unread = (await api('/api/admin/stats')).unread; const b = $('#badge'); if (b) { b.textContent = unread; b.hidden = !unread; } } catch { } };
 async function boot(user) {
   USER = user;
-  try { [META, SITE] = [await api('/api/admin/meta'), (await api('/api/admin/site')).site]; if (SITE.design && !SITE.design.motion) SITE.design.motion = 'cinematic'; } catch (e) { return fail(e); }
+  try { [META, SITE] = [await api('/api/admin/meta'), (await api('/api/admin/site')).site]; if (SITE.design && !SITE.design.motion) SITE.design.motion = 'cinematic'; (SITE.skills || []).forEach(k => { if (!('image' in k)) k.image = ''; }); if (SITE.hero && SITE.hero.badge === undefined) SITE.hero.badge = 'Open to internships'; } catch (e) { return fail(e); }
   const app = $('#app'); app.replaceChildren();
   const side = h('nav', { class: 'side', 'aria-label': 'Admin' }, h('div', { class: 'brand' }, h('span', {}, 'MSH'), 'Admin'),
     SECTIONS.map(s => h('a', { href: s.id === 'logout' ? '#/logout' : '#/' + s.id, 'data-id': s.id, onclick: () => side.classList.remove('open') }, s.label, s.badge && h('span', { class: 'badge', id: 'badge', hidden: true }))));

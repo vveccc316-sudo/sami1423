@@ -6,11 +6,12 @@
     "footerLogo": ""
   },
   "hero": {
-    "cta1Text": "View My Projects",
+    "cta1Text": "View My Work",
     "cta1Href": "#projects",
     "cta2Text": "Contact Me",
     "cta2Href": "#contact",
-    "bgImage": ""
+    "bgImage": "",
+    "badge": "Open to internships"
   },
   "homeSections": [
     {
@@ -36,13 +37,13 @@
     {
       "key": "certificates",
       "label": "Qualifications & Certificates",
-      "enabled": true,
+      "enabled": false,
       "heading": "Qualifications & Certificates",
       "sub": "Education, training and certificates."
     },
     {
       "key": "contact",
-      "label": "Closing / Contact",
+      "label": "Contact (cards + message form)",
       "enabled": true
     },
     {
@@ -79,7 +80,7 @@
     "heading": "Let’s Build Something Meaningful.",
     "text": "Interested in CAD, BIM, Civil Engineering, or technical collaboration? Feel free to connect with me and explore my work.",
     "btn1Text": "Contact Me",
-    "btn1Href": "contact.html",
+    "btn1Href": "#contact",
     "btn2Text": "Connect on LinkedIn"
   },
   "design": {

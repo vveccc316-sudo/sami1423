@@ -3,7 +3,7 @@
   "initials": "MSH",
   "title": "Aspiring BIM Professional | Diploma in Civil Engineering",
   "headline": "Building Better Ideas Through CAD, BIM & Civil Engineering.",
-  "intro": "I focus on CAD drafting, BIM workflows, structural documentation, and architectural modeling. I am continuously developing my technical capabilities through practical work, technical projects, and hands-on learning.",
+  "intro": "Architectural and structural drafting, Revit modeling and SketchUp visualization, built through hands-on project work.",
   "footerBlurb": "CAD drafting, BIM workflows, structural documentation, and architectural modeling, developed through practical work and hands-on learning.",
   "photo": "assets/img/profile.jpg",
   "photoAlt": "Portrait of MD Shahadat Hossain (placeholder until a photo is added)",
@@ -19,13 +19,13 @@
       "visible": true
     },
     {
-      "label": "About",
-      "href": "about.html",
+      "label": "Skills",
+      "href": "index.html#skills",
       "visible": true
     },
     {
-      "label": "Skills",
-      "href": "index.html#skills",
+      "label": "About",
+      "href": "about.html",
       "visible": true
     },
     {
@@ -40,7 +40,7 @@
     },
     {
       "label": "Contact",
-      "href": "contact.html",
+      "href": "index.html#contact",
       "visible": true
     }
   ],
@@ -99,6 +99,7 @@
       "desc": "Architectural and structural 2D drafting.",
       "cat": "Drafting",
       "status": "current",
+      "image": "",
       "level": "",
       "visible": true
     },
@@ -108,6 +109,7 @@
       "desc": "Architectural modeling for building projects.",
       "cat": "BIM",
       "status": "current",
+      "image": "",
       "level": "",
       "visible": true
     },
@@ -117,6 +119,7 @@
       "desc": "Interior and exterior 3D modeling.",
       "cat": "3D Modeling",
       "status": "current",
+      "image": "",
       "level": "",
       "visible": true
     },
@@ -126,6 +129,7 @@
       "desc": "Quantity estimation for reinforced concrete work.",
       "cat": "Estimation",
       "status": "current",
+      "image": "",
       "level": "",
       "visible": true
     },
@@ -135,6 +139,7 @@
       "desc": "Structural modeling and analysis.",
       "cat": "Structural",
       "status": "current",
+      "image": "",
       "level": "",
       "visible": true
     },
@@ -144,6 +149,7 @@
       "desc": "Practical exposure to as-built and industrial building drawings.",
       "cat": "Documentation",
       "status": "current",
+      "image": "",
       "level": "",
       "visible": true
     },
@@ -153,6 +159,7 @@
       "desc": "Learning to prepare fabrication drawings for steel structures.",
       "cat": "Structural",
       "status": "developing",
+      "image": "",
       "level": "",
       "visible": true
     },
@@ -162,6 +169,7 @@
       "desc": "Learning structural modeling inside Revit.",
       "cat": "BIM",
       "status": "developing",
+      "image": "",
       "level": "",
       "visible": true
     }
@@ -1221,11 +1229,12 @@
     "footerLogo": ""
   },
   "hero": {
-    "cta1Text": "View My Projects",
+    "cta1Text": "View My Work",
     "cta1Href": "#projects",
     "cta2Text": "Contact Me",
     "cta2Href": "#contact",
-    "bgImage": ""
+    "bgImage": "",
+    "badge": "Open to internships"
   },
   "homeSections": [
     {
@@ -1251,13 +1260,13 @@
     {
       "key": "certificates",
       "label": "Qualifications & Certificates",
-      "enabled": true,
+      "enabled": false,
       "heading": "Qualifications & Certificates",
       "sub": "Education, training and certificates."
     },
     {
       "key": "contact",
-      "label": "Closing / Contact",
+      "label": "Contact (cards + message form)",
       "enabled": true
     },
     {
@@ -1294,7 +1303,7 @@
     "heading": "Let’s Build Something Meaningful.",
     "text": "Interested in CAD, BIM, Civil Engineering, or technical collaboration? Feel free to connect with me and explore my work.",
     "btn1Text": "Contact Me",
-    "btn1Href": "contact.html",
+    "btn1Href": "#contact",
     "btn2Text": "Connect on LinkedIn"
   },
   "design": {

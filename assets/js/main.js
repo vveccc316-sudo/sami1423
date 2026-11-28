@@ -137,20 +137,22 @@
     var HC = S.hero || {}, HS = {}, A = S.about || {}, certs = ((S.certificatesPage || {}).certificates || []).filter(vis).sort(byOrder);
     (S.homeSections || []).forEach(function (x) { HS[x.key] = x; });
     var H = function (k, sub, def) { var h = HS[k]; if (!h) return def; var v = sub ? h.sub : h.heading; return sub ? (v === undefined || v === null ? def : v) : (v || def); };
-    var all = projects(), feat = all.filter(function (p) { return p.featured; }); if (!feat.length) feat = all; feat = feat.slice(0, 6);
+    var all = projects(), feat = all.slice(0, 12), badge = HC.badge === undefined ? "Open to internships" : HC.badge;
 
     var hero = '<section id="home" class="stage" data-spy><div class="stage-pin"><div class="stage-bg" aria-hidden="true"><div class="halo"></div><div class="floor"></div></div><div class="stage-in">' +
-      '<div class="stage-copy"><p class="eyebrow">' + S.name + '</p><h1><span class="role sx" data-at=".1">' + S.title + '</span><span class="headline sx" data-at=".2" data-split="3">' + S.headline + "</span></h1>" +
-      '<p class="lead sx" data-at=".45">' + S.intro + '</p><div class="cta sx" data-at=".62"><a class="btn btn-pri" href="' + (HC.cta1Href || "#projects") + '">' + (HC.cta1Text || "View My Projects") + '</a><a class="btn btn-ghost" href="' + (HC.cta2Href || "#contact") + '">' + (HC.cta2Text || "Contact Me") + "</a></div></div>" +
+      '<div class="stage-copy">' + (badge ? '<p class="avail"><i aria-hidden="true"></i>' + badge + "</p>" : "") + '<h1><span class="headline name sx" data-at="0" data-split="2" style="transition-delay:.05s">' + S.name + '</span><span class="role sx" data-at="0" style="transition-delay:.2s">' + S.title + "</span></h1>" +
+      '<p class="lead sx" data-at="0" style="transition-delay:.35s">' + S.intro + '</p><div class="cta sx" data-at="0" style="transition-delay:.5s"><a class="btn btn-pri" href="' + (HC.cta1Href || "#projects") + '">' + (HC.cta1Text || "View My Work") + '</a><a class="btn btn-ghost" href="' + (HC.cta2Href || "#contact") + '">' + (HC.cta2Text || "Contact Me") + "</a></div></div>" +
       photo(false) + '</div><div class="scroll-cue" aria-hidden="true">Scroll</div></div></section>';
 
     var pr = sec("projects", "01 / Selected work", H("projects", 0, "Selected Work"), H("projects", 1, "Open any project to browse every photo and PDF drawing inside it."),
-      '<div class="work-grid">' + map(feat, function (p, i) { return workCard(p, i, true); }) + '</div><div class="center reveal"><a class="btn btn-pri" href="' + S.portfolioHref + '">' + ((HS.projects && HS.projects.buttonText) || "View Full Portfolio") + "</a></div>");
+      (filtersShown(feat).length > 2 ? '<div class="filters" role="group" aria-label="Filter projects">' + map(filtersShown(feat), function (f, i) { return '<button type="button" class="chip" data-filter="' + f.key + '" aria-pressed="' + (i === 0) + '">' + f.label + "</button>"; }) + '</div><p class="sr" id="pf-status" aria-live="polite"></p>' : "") +
+      '<div class="pgrid" id="h-grid">' + map(feat, function (p, i) { return workCard(p, i, false); }) + '</div><p class="empty" id="h-empty" hidden>No projects in this category yet.</p><div class="center reveal"><a class="btn btn-pri" href="' + S.portfolioHref + '">' + ((HS.projects && HS.projects.buttonText) || "View Full Portfolio") + "</a></div>");
 
     var sk = sec("skills", "02 / Skills", H("skills", 0, "Skills & Expertise"), H("skills", 1, "Skills I use today, and the ones I am actively learning."),
       '<div class="legend reveal"><span class="tag t-cur">Current skill</span><span class="tag t-dev">Currently learning</span></div><div class="skills-grid">' + map(S.skills.filter(vis), function (k) {
         var cur = k.status === "current";
-        return '<article class="card skill ' + (cur ? "is-cur" : "is-dev") + ' reveal">' + ic(k.icon) + '<span class="tag ' + (cur ? "t-cur" : "t-dev") + '">' + (cur ? "Current" : "Learning") + "</span><h3>" + k.name + "</h3><p>" + k.desc + '</p><small class="cat">' + k.cat + "</small>" + (k.level ? '<small class="cat lvl">Level: ' + k.level + "</small>" : "") + "</article>";
+        var pic = k.image ? '<div class="sk-img"><img src="' + thumbOf(k.image) + '" alt="' + (k.name || "") + '" loading="lazy" decoding="async"></div>' : '<div class="sk-img sk-ph" aria-hidden="true">' + ic(k.icon) + "</div>";
+        return '<article class="card skill ' + (cur ? "is-cur" : "is-dev") + ' reveal">' + pic + '<span class="tag ' + (cur ? "t-cur" : "t-dev") + '">' + (cur ? "Current" : "Learning") + "</span><h3>" + k.name + "</h3><p>" + k.desc + '</p><small class="cat">' + k.cat + "</small>" + (k.level ? '<small class="cat lvl">Level: ' + k.level + "</small>" : "") + "</article>";
       }) + "</div>");
 
     var edu = (A.education && A.education.length) ? A.education : ((S.profile && S.profile.education) || []);
@@ -169,10 +171,7 @@
     var pv = sec("preview", "", H("preview", 0, "Featured Work Preview"), H("preview", 1, ""), '<div class="grid g3">' + map(S.preview, function (v) { return '<figure class="wcard reveal" style="margin:0"><div class="wthumb"><img src="' + v.img + '" alt="' + v.label + '" loading="lazy" data-fallback="project"></div><div class="wmeta"><div><h3>' + v.label + "</h3></div></div></figure>"; }) + "</div>");
 
     var CL = Object.assign({ heading: "Let’s Build Something Meaningful.", text: "Interested in CAD, BIM, Civil Engineering, or technical collaboration? Feel free to connect with me and explore my work.", btn1Text: "Contact Me", btn1Href: S.contactHref, btn2Text: "Connect on LinkedIn" }, S.homeClosing || {});
-    var li = S.contact.linkedin ? '<a class="btn btn-blue" href="' + S.contact.linkedin + '" target="_blank" rel="noopener noreferrer">' + CL.btn2Text + "</a>" : '<a class="btn btn-blue is-off" aria-disabled="true" title="LinkedIn link not added yet">' + CL.btn2Text + "</a>";
-    var ct = '<section id="contact" class="cta-sec" data-spy><div class="wrap"><div class="cta-box reveal"><h2 class="split">' + CL.heading + "</h2><p>" + CL.text + '</p><div class="cta"><a class="btn btn-pri" href="' + CL.btn1Href + '">' + CL.btn1Text + "</a>" + li + "</div>" +
-      (S.contact.email ? '<p class="mail"><a href="mailto:' + S.contact.email + '">' + S.contact.email + "</a></p>" : "") + "</div></div></section>";
-
+    var ct = sec("contact", "03 / Contact", CL.heading, CL.text, '<div class="hcontact">' + contactCardsHtml() + contactFormHtml() + "</div>", "sec-contact");
     var parts = { hero: hero, projects: pr, skills: sk, certificates: ce, highlights: hl, services: sv, journey: jr, preview: pv, contact: ct };
     return map(homeOrder().filter(function (x) { return x.enabled !== false && parts[x.key]; }), function (x) { return parts[x.key]; });
   }
@@ -192,7 +191,7 @@
     return '<section class="p-head"><div class="wrap"><p class="eyebrow h-in">My Work</p><h1 class="h-in split" style="--d:.1s">Projects & Technical Work</h1><p class="lead h-in" style="--d:.2s">Open any project to see its cover, every photo and every PDF drawing inside it.</p></div></section>' +
       '<section class="sec p-gal"><div class="wrap"><div class="filters" role="group" aria-label="Filter projects">' + map(filtersShown(items), function (f, i) { return '<button type="button" class="chip" data-filter="' + f.key + '" aria-pressed="' + (i === 0) + '">' + f.label + "</button>"; }) + '</div><p class="sr" id="f-status" aria-live="polite"></p><div class="pgrid" id="p-grid">' + map(items, function (p, i) { return workCard(p, i, false); }) + '</div><p class="empty" id="p-empty" hidden>No projects in this category yet.</p></div></section>';
   }
-  function initFilter(gridSel, chipScope, emptySel, label) {
+  function initFilter(gridSel, chipScope, emptySel, label, statusSel) {
     var grid = $(gridSel); if (!grid) return;
     var cards = [].slice.call(grid.children), chips = $$(chipScope);
     chips.forEach(function (c) {
@@ -203,7 +202,7 @@
           var n = 0;
           cards.forEach(function (card) { var show = k === "all" || card.dataset.cat === k; card.hidden = !show; if (show) { card.classList.add("in"); card.style.setProperty("--d", Math.min(n, 8) * 0.04 + "s"); n++; } });
           var em = $(emptySel); if (em) em.hidden = n > 0;
-          var fs = $("#f-status"); if (fs) fs.textContent = n + " " + label + (n === 1 ? "" : "s") + " shown";
+          var fs = $(statusSel || "#f-status"); if (fs) fs.textContent = n + " " + label + (n === 1 ? "" : "s") + " shown";
           grid.classList.remove("fading");
         }, calm ? 0 : 200);
       });
@@ -328,26 +327,36 @@
   }
 
   /* ---------- CONTACT ---------- */
-  function contactPage() {
+  function contactInfo() {
     var C = S.contact, P = S.contactPage, wa = "https://wa.me/" + C.whatsapp.replace(/\D/g, "");
-    var head = '<section class="p-head"><div class="wrap"><h1 class="h-in split">' + P.heading + '</h1><p class="lead h-in" style="--d:.1s">' + P.intro + '</p><div class="cta h-in" style="--d:.2s"><a class="btn btn-pri" href="mailto:' + C.email + '">' + (P.ctaEmailText || "Send an Email") + '</a><a class="btn btn-blue" href="' + wa + '" target="_blank" rel="noopener noreferrer">' + (P.ctaWhatsappText || "Contact on WhatsApp") + "</a></div></div></section>";
-    var L = Object.assign({ name: "Full Name", email: "Email Address", type: "Project / Inquiry Type", budget: "Budget", message: "Message", submit: "Send Message" }, P.labels || {});
     var info = [
       { i: "mail", t: "Email", v: '<a class="lnk" href="mailto:' + C.email + '">' + C.email + "</a>" },
       { i: "chat", t: "WhatsApp", v: '<a class="lnk" href="' + wa + '" target="_blank" rel="noopener noreferrer">' + C.whatsappDisplay + "</a>" },
       { i: "linkedin", t: "LinkedIn", v: '<a class="lnk" href="' + C.linkedin + '" target="_blank" rel="noopener noreferrer">View LinkedIn Profile</a>' },
       { i: "pin", t: "Location", v: "<span>" + C.location + "</span>" }];
     if (P.cards && P.cards.length) info = P.cards.filter(vis).map(function (c) { var hr = tok(c.href); return { i: c.icon, t: c.title, v: hr ? '<a class="lnk" href="' + hr + '"' + (/^https?:/.test(hr) ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + tok(c.value) + "</a>" : "<span>" + tok(c.value) + "</span>" }; });
-    var cards = sec("reach", "", P.infoHeading || "Contact Information", "", '<div class="grid g4 icards">' + map(info, function (x) { return '<article class="card icard reveal">' + ic(x.i) + "<h3>" + x.t + "</h3><p>" + x.v + "</p></article>"; }) + "</div>");
+    return info;
+  }
+  function contactCardsHtml() {
+    return '<div class="grid g4 icards">' + map(contactInfo(), function (x) { return '<article class="card icard reveal">' + ic(x.i) + "<h3>" + x.t + "</h3><p>" + x.v + "</p></article>"; }) + "</div>";
+  }
+  function contactFormHtml() {
+    var P = S.contactPage;
+    var L = Object.assign({ name: "Full Name", email: "Email Address", type: "Project / Inquiry Type", budget: "Budget", message: "Message", submit: "Send Message" }, P.labels || {});
     var fld = function (id, label, req, ctl) { return '<div class="field"><label for="' + id + '">' + label + (req ? ' <span class="req" aria-hidden="true">*</span><span class="sr">(required)</span>' : ' <span class="opt">(optional)</span>') + "</label>" + ctl + '<p class="err" id="e-' + id + '" hidden></p></div>'; };
-    var form = sec("message", "", P.formHeading || "Send a Message", P.formNote,
-      '<form class="cform card reveal" id="cform" novalidate><div class="frow">' +
+    return '<form class="cform card reveal" id="cform" novalidate><div class="frow">' +
       fld("f-name", L.name, true, '<input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-f-name">') +
       fld("f-email", L.email, true, '<input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-f-email">') +
       fld("f-type", L.type, false, '<select id="f-type" name="type">' + map(P.inquiryTypes, function (t) { return '<option value="' + t.label + '"' + (t.label === P.defaultType ? " selected" : "") + ">" + t.label + "</option>"; }) + '</select><p class="hint" id="type-note" aria-live="polite"></p>').replace(' <span class="opt">(optional)</span>', "") +
       fld("f-budget", L.budget, false, '<input id="f-budget" name="budget" type="text" placeholder="Optional">') + "</div>" +
       fld("f-msg", L.message, true, '<textarea id="f-msg" name="message" rows="6" required aria-describedby="e-f-msg"></textarea>') +
-      '<div class="hp" aria-hidden="true"><label>Leave this field empty<input id="f-hp" name="website" tabindex="-1" autocomplete="off"></label></div><div class="fact"><button class="btn btn-pri" type="submit" id="f-btn">' + L.submit + '</button><button class="btn btn-ghost" type="button" id="f-copy" hidden>Copy Draft</button></div><div id="f-status" tabindex="-1" aria-live="polite"></div></form>');
+      '<div class="hp" aria-hidden="true"><label>Leave this field empty<input id="f-hp" name="website" tabindex="-1" autocomplete="off"></label></div><div class="fact"><button class="btn btn-pri" type="submit" id="f-btn">' + L.submit + '</button><button class="btn btn-ghost" type="button" id="f-copy" hidden>Copy Draft</button></div><div id="f-status" tabindex="-1" aria-live="polite"></div></form>';
+  }
+  function contactPage() {
+    var C = S.contact, P = S.contactPage, wa = "https://wa.me/" + C.whatsapp.replace(/\D/g, "");
+    var head = '<section class="p-head"><div class="wrap"><h1 class="h-in split">' + P.heading + '</h1><p class="lead h-in" style="--d:.1s">' + P.intro + '</p><div class="cta h-in" style="--d:.2s"><a class="btn btn-pri" href="mailto:' + C.email + '">' + (P.ctaEmailText || "Send an Email") + '</a><a class="btn btn-blue" href="' + wa + '" target="_blank" rel="noopener noreferrer">' + (P.ctaWhatsappText || "Contact on WhatsApp") + "</a></div></div></section>";
+    var cards = sec("reach", "", P.infoHeading || "Contact Information", "", contactCardsHtml());
+    var form = sec("message", "", P.formHeading || "Send a Message", P.formNote, contactFormHtml());
     var cl = P.closing;
     var close = '<section class="cta-sec"><div class="wrap"><div class="cta-box reveal"><h2>' + cl.heading + "</h2><p>" + cl.text + '</p><div class="cta"><a class="btn btn-pri" href="mailto:' + C.email + '">' + cl.emailLabel + '</a><a class="btn btn-blue" href="' + C.linkedin + '" target="_blank" rel="noopener noreferrer">' + cl.linkedinLabel + "</a></div></div></div></section>";
     return head + cards + form + close;
@@ -414,7 +423,7 @@
   document.body.insertAdjacentHTML("afterbegin", '<div class="ambient" aria-hidden="true"><i></i><i></i></div><div class="grain" aria-hidden="true"></div>');
   $("#site-header").innerHTML = header();
   $("#site-footer").innerHTML = footer();
-  if ($("#home-app")) { $("#home-app").innerHTML = home(); initProjectViewer(); initCertViewer(); }
+  if ($("#home-app")) { $("#home-app").innerHTML = home(); initProjectViewer(); initCertViewer(); initFilter("#h-grid", "#projects .chip", "#h-empty", "project", "#pf-status"); initContact(); }
   if ($("#stub-app")) stub("stub-app");
   if ($("#services-app")) $("#services-app").innerHTML = services();
   if ($("#contact-app")) { $("#contact-app").innerHTML = contactPage(); initContact(); }
