@@ -57,7 +57,9 @@
     x: "M5 5l14 14M19 5L5 19",
     prev: "M15 5l-7 7 7 7",
     next: "M9 5l7 7-7 7",
-    download: "M12 4v11 M7 11l5 5 5-5 M5 20h14"
+    download: "M12 4v11 M7 11l5 5 5-5 M5 20h14",
+    expand: "M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5",
+    shrink: "M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5"
   };
   var ic = function (n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[n] || ICONS.link) + '"/></svg>'; };
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -221,10 +223,18 @@
       if (e.target === d) { d.close(); return; }
       var t = e.target.closest("[data-vi]"); if (t) { vShow(+t.dataset.vi); return; }
       var n = e.target.closest("[data-step]"); if (n) { vShow((vw.cur + (+n.dataset.step) + vw.items.length) % vw.items.length); return; }
+      if (e.target.closest(".vw-fs")) { d.classList.toggle("full"); vShow(vw.cur); return; }
       var im = e.target.closest(".vw-stage img");
       if (im) { var r = im.getBoundingClientRect(); im.style.setProperty("--zx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%"); im.style.setProperty("--zy", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%"); im.classList.toggle("zoomed"); }
     });
-    d.addEventListener("close", function () { root.classList.remove("lock"); $("#vw-stage").innerHTML = ""; });
+    d.addEventListener("close", function () { root.classList.remove("lock"); d.classList.remove("full"); $("#vw-stage").innerHTML = ""; });
+    var tx = null;
+    d.addEventListener("touchstart", function (e) { tx = e.touches.length === 1 && e.target.closest(".vw-stage") ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+    d.addEventListener("touchend", function (e) {
+      if (!tx || vw.items.length < 2) return; var t = e.changedTouches[0], dx = t.clientX - tx.x, dy = t.clientY - tx.y; tx = null;
+      if ($(".vw-stage img.zoomed", d) || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      vShow((vw.cur + (dx < 0 ? 1 : -1) + vw.items.length) % vw.items.length);
+    }, { passive: true });
     d.addEventListener("keydown", function (e) { if (vw.items.length > 1 && (e.key === "ArrowRight" || e.key === "ArrowLeft")) vShow((vw.cur + (e.key === "ArrowRight" ? 1 : -1) + vw.items.length) % vw.items.length); });
   }
   function vShow(i) {
@@ -233,7 +243,7 @@
     var nav = n > 1 ? '<button type="button" class="vw-nav prev" data-step="-1" aria-label="Previous">' + ic("prev") + '</button><button type="button" class="vw-nav next" data-step="1" aria-label="Next">' + ic("next") + "</button>" : "";
     var cnt = '<span class="vw-count">' + (i + 1) + " / " + n + "</span>";
     if (it.type === "pdf") st.innerHTML = '<iframe src="' + it.src + '#view=FitH" title="' + (it.label || "PDF") + '"></iframe><div class="vw-pdfbar"><a class="btn btn-ghost" href="' + it.src + '" target="_blank" rel="noopener noreferrer">Open full screen</a><a class="btn btn-pri" href="' + it.src + '" download>Download</a></div>' + nav + cnt;
-    else st.innerHTML = '<img src="' + it.src + '" alt="' + (it.label || "") + '" draggable="false">' + nav + cnt;
+    else { var full = vw.dlg.classList.contains("full"); st.innerHTML = '<img src="' + it.src + '" alt="' + (it.label || "") + '" draggable="false">' + nav + cnt + '<button type="button" class="vw-fs" aria-pressed="' + full + '" aria-label="' + (full ? "Exit full screen photo" : "Full screen photo") + '" title="' + (full ? "Exit full screen" : "Full screen") + '">' + ic(full ? "shrink" : "expand") + "</button>"; }
     $("#vw-cap").textContent = it.label || "";
     $$(".vt", vw.dlg).forEach(function (b, j) { b.setAttribute("aria-current", j === i); });
     var cur = $(".vt[aria-current=true]", vw.dlg); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
