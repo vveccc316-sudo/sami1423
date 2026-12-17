@@ -152,17 +152,49 @@ const shrinkImg = async f => {
     return blob && blob.size < f.size ? new File([blob], f.name.replace(/\.\w+$/, '') + '.webp', { type: 'image/webp' }) : f;
   } catch { return f; }
 };
+
+/* Big PDFs (over ~4 MB) cannot be uploaded as one file on Netlify, so they are turned into one picture per page in the browser. */
+let pdfLibP = null;
+const loadPdfLib = () => pdfLibP || (pdfLibP = import('/assets/js/vendor/pdf.min.js').then(m => { m.GlobalWorkerOptions.workerSrc = '/assets/js/vendor/pdf.worker.min.js'; return m; }));
+async function pdfToPages(file, onPage) {
+  const lib = await loadPdfLib(), doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  const base = file.name.replace(/\.[^.]+$/, '').replace(/[^\w \-]/g, '').trim() || 'PDF', out = [], pad = String(doc.numPages).length;
+  for (let n = 1; n <= Math.min(doc.numPages, 60); n++) {
+    const page = await doc.getPage(n), v0 = page.getViewport({ scale: 1 });
+    let w = 1600, blob = null;
+    for (let tries = 0; tries < 3 && !(blob && blob.size <= 3.8 * 1024 * 1024); tries++, w = Math.round(w * 0.8)) {
+      const vp = page.getViewport({ scale: w / v0.width }), c = document.createElement('canvas');
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.85));
+    }
+    out.push(new File([blob], base + ' - Page ' + String(n).padStart(pad, '0') + '.webp', { type: 'image/webp' }));
+    if (onPage) onPage(n, doc.numPages);
+  }
+  return out;
+}
 function bulkBar(arr, key, redraw) {
   const isImg = key === 'images', isCert = key === 'certificates';
   const input = h('input', { type: 'file', multiple: true, hidden: true, accept: isImg ? 'image/jpeg,image/png,image/webp,image/gif,image/avif' : 'application/pdf,image/jpeg,image/png,image/webp', onchange: async () => {
     const picked = [...input.files]; input.value = ''; if (!picked.length) return;
     try {
       const before = new Set((await api('/api/admin/media')).items.map(m => m.id)); const bad = [];
-      for (const f0 of picked) {
-        const f = await shrinkImg(f0);
-        if (f.size > 4.2 * 1024 * 1024) { bad.push(f0.name + ': larger than 4 MB, compress it first'); continue; }
+      const send = async f => {
         const fd = new FormData(); fd.append('files', f); fd.append('folder', isCert ? 'Certificates' : 'Projects');
         try { const r = await api('/api/admin/media', { method: 'POST', form: fd }); bad.push(...r.rejected); } catch (e) { if (e.data && e.data.rejected) bad.push(...e.data.rejected); else throw e; }
+      };
+      for (const f0 of picked) {
+        if (!isImg && !isCert && f0.type === 'application/pdf' && f0.size > 4.2 * 1024 * 1024) {
+          try {
+            const pages = await pdfToPages(f0, (n, t) => toast('Converting ' + f0.name + ' to pictures: page ' + n + ' of ' + t + '...'));
+            for (const pg of pages) await send(pg);
+          } catch (e) { bad.push(f0.name + ': this PDF is large and could not be converted (' + (e && e.message || e) + ')'); }
+          continue;
+        }
+        const f = await shrinkImg(f0);
+        if (f.size > 4.2 * 1024 * 1024) { bad.push(f0.name + ': larger than 4 MB, compress it first'); continue; }
+        await send(f);
       }
       const added = (await api('/api/admin/media')).items.filter(m => !before.has(m.id)).reverse();
       const firstCat = ((SITE.certificatesPage || {}).categories || [])[0], base = m => m.name.replace(/\.[^.]+$/, '');

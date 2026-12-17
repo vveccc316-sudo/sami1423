@@ -377,6 +377,11 @@ html.lock{overflow:hidden}
 .vw-stage img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;transition:transform .5s var(--ease);transform-origin:var(--zx,50%) var(--zy,50%);cursor:zoom-in;user-select:none}
 .vw-stage img.zoomed{transform:scale(2.2);cursor:zoom-out}
 .vw-stage iframe{width:100%;height:100%;border:0;background:#fff}
+.vw-pdf{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:3.4rem 12px 5rem;background:#14171b;-webkit-overflow-scrolling:touch}
+.vw-pdf .vw-page{position:relative;width:max-content;max-width:100%;margin:0 auto 14px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.vw-pdf canvas{display:block;max-width:100%}
+.vw-pageno{position:absolute;right:8px;top:8px;font:600 .7rem var(--body);padding:.2rem .55rem;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}
+.vw-pdfmsg{color:var(--slate);text-align:center;padding:2rem 1rem;margin:0}
 .vw-pdfbar{position:absolute;left:50%;bottom:1rem;translate:-50% 0;display:flex;gap:.6rem;z-index:3}
 .vw-pdfbar .btn{padding:.55rem 1.1rem;font-size:.88rem}.vw-pdfbar .btn-ghost{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
 .vw-nav{position:absolute;top:50%;translate:0 -50%;z-index:3;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px);cursor:pointer;transition:background .25s,color .25s}

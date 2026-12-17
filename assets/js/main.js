@@ -237,12 +237,39 @@
     }, { passive: true });
     d.addEventListener("keydown", function (e) { if (vw.items.length > 1 && (e.key === "ArrowRight" || e.key === "ArrowLeft")) vShow((vw.cur + (e.key === "ArrowRight" ? 1 : -1) + vw.items.length) % vw.items.length); });
   }
+
+  /* PDF pages: every page is drawn one under another (pdf.js), so all pages are visible on phone and desktop. */
+  var pdfLib = null;
+  function loadPdfLib() {
+    if (!pdfLib) pdfLib = import("/assets/js/vendor/pdf.min.js").then(function (m) { m.GlobalWorkerOptions.workerSrc = "/assets/js/vendor/pdf.worker.min.js"; return m; });
+    return pdfLib;
+  }
+  function renderPdf(box, src, label, tok) {
+    var fallback = function () { if (vw.tok === tok && box) box.innerHTML = '<iframe src="' + src + '#view=FitH" title="' + label + '"></iframe>'; };
+    loadPdfLib().then(function (lib) { return lib.getDocument({ url: src, isEvalSupported: false }).promise; }).then(function (doc) {
+      if (vw.tok !== tok) return; box.innerHTML = "";
+      var width = Math.max(260, box.clientWidth - 24), dpr = Math.min(window.devicePixelRatio || 1, 2), n = 1;
+      var next = function () {
+        if (vw.tok !== tok || n > doc.numPages) return;
+        doc.getPage(n).then(function (page) {
+          var base = page.getViewport({ scale: 1 }), k = width / base.width, vp = page.getViewport({ scale: k * dpr });
+          var wrap = document.createElement("div"); wrap.className = "vw-page";
+          var cv = document.createElement("canvas"); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height); cv.style.width = Math.floor(vp.width / dpr) + "px"; cv.style.height = Math.floor(vp.height / dpr) + "px";
+          var tag = document.createElement("span"); tag.className = "vw-pageno"; tag.textContent = "Page " + n + " / " + doc.numPages;
+          wrap.appendChild(cv); wrap.appendChild(tag); box.appendChild(wrap);
+          return page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function () { n++; next(); });
+        }).catch(function () { if (n === 1) fallback(); });
+      };
+      next();
+    }).catch(fallback);
+  }
   function vShow(i) {
     var it = vw.items[i]; if (!it) return; vw.cur = i;
     var st = $("#vw-stage"), n = vw.items.length;
     var nav = n > 1 ? '<button type="button" class="vw-nav prev" data-step="-1" aria-label="Previous">' + ic("prev") + '</button><button type="button" class="vw-nav next" data-step="1" aria-label="Next">' + ic("next") + "</button>" : "";
     var cnt = '<span class="vw-count">' + (i + 1) + " / " + n + "</span>";
-    if (it.type === "pdf") st.innerHTML = '<iframe src="' + it.src + '#view=FitH" title="' + (it.label || "PDF") + '"></iframe><div class="vw-pdfbar"><a class="btn btn-ghost" href="' + it.src + '" target="_blank" rel="noopener noreferrer">Open full screen</a><a class="btn btn-pri" href="' + it.src + '" download>Download</a></div>' + nav + cnt;
+    vw.tok = (vw.tok || 0) + 1; var tok = vw.tok;
+    if (it.type === "pdf") { st.innerHTML = '<div class="vw-pdf" id="vw-pdf"><p class="vw-pdfmsg">Loading PDF pages…</p></div><div class="vw-pdfbar"><a class="btn btn-ghost" href="' + it.src + '" target="_blank" rel="noopener noreferrer">Open full screen</a><a class="btn btn-pri" href="' + it.src + '" download>Download</a></div>' + nav + cnt; renderPdf($("#vw-pdf"), it.src, it.label || "PDF", tok); }
     else { var full = vw.dlg.classList.contains("full"); st.innerHTML = '<img src="' + it.src + '" alt="' + (it.label || "") + '" draggable="false">' + nav + cnt + '<button type="button" class="vw-fs" aria-pressed="' + full + '" aria-label="' + (full ? "Exit full screen photo" : "Full screen photo") + '" title="' + (full ? "Exit full screen" : "Full screen") + '">' + ic(full ? "shrink" : "expand") + "</button>"; }
     $("#vw-cap").textContent = it.label || "";
     $$(".vt", vw.dlg).forEach(function (b, j) { b.setAttribute("aria-current", j === i); });
